@@ -263,6 +263,91 @@ def test_workflow_events_share_request_ids(client: TestClient, caplog) -> None:
     assert all(event["level"] == "info" for event in workflow_events)
 
 
+def test_search_status_device_type_filters_and_empty_list(client: TestClient) -> None:
+    client.post(
+        "/devices",
+        json={"name": "Chennai Router", "device_type": "router", "ip_address": "10.0.0.1"},
+    )
+    client.post(
+        "/devices",
+        json={"name": "Chennai Switch", "device_type": "switch", "ip_address": "10.0.0.2", "status": "offline"},
+    )
+    client.post(
+        "/devices",
+        json={"name": "Mumbai Server", "device_type": "server", "ip_address": "10.0.0.3"},
+    )
+
+    assert len(client.get("/devices?search=Chennai").json()) == 2
+    offline = client.get("/devices?status=offline").json()
+    assert len(offline) == 1
+    assert offline[0]["device_type"] == "switch"
+    routers = client.get("/devices?device_type=router").json()
+    assert len(routers) == 1
+    combined = client.get("/devices?search=Chennai&status=online&device_type=router").json()
+    assert len(combined) == 1
+    assert combined[0]["name"] == "Chennai Router"
+    assert client.get("/devices?search=NoSuchDevice").json() == []
+
+
+def test_empty_analytics_response(client: TestClient) -> None:
+    response = client.get("/analytics/devices")
+
+    assert response.status_code == 200
+    assert response.json()["device_totals"] == {"total": 0, "online": 0, "offline": 0}
+    assert response.json()["device_type_status"] == [
+        {"device_type": "router", "online": 0, "offline": 0},
+        {"device_type": "switch", "online": 0, "offline": 0},
+        {"device_type": "server", "online": 0, "offline": 0},
+    ]
+    assert response.json()["total_alerts"] == 0
+    assert response.json()["repeated_alert_devices"] == []
+    assert response.json()["latest_alerts"] == []
+
+
+def test_analytics_groups_joins_repeated_and_latest_alerts(client: TestClient) -> None:
+    router = client.post(
+        "/devices",
+        json={"name": "RTR-103", "device_type": "router", "ip_address": "10.20.30.103"},
+    ).json()
+    client.post(
+        "/devices",
+        json={"name": "SW-201", "device_type": "switch", "ip_address": "10.20.30.201", "status": "offline"},
+    )
+
+    router_id = router["device_id"]
+    assert client.patch(f"/devices/{router_id}/status", json={"status": "offline"}).status_code == 200
+    assert client.patch(f"/devices/{router_id}/status", json={"status": "online"}).status_code == 200
+    assert client.patch(f"/devices/{router_id}/status", json={"status": "offline"}).status_code == 200
+
+    analytics = client.get("/analytics/devices")
+    assert analytics.status_code == 200
+    body = analytics.json()
+    assert body["device_totals"] == {"total": 2, "online": 0, "offline": 2}
+    assert body["total_alerts"] == 2
+    assert body["repeated_alert_device_count"] == 1
+
+    router_count = next(item for item in body["alert_counts_by_device"] if item["device_name"] == "RTR-103")
+    switch_count = next(item for item in body["alert_counts_by_device"] if item["device_name"] == "SW-201")
+    assert router_count["alert_count"] == 2
+    assert switch_count["alert_count"] == 0
+
+    repeated = body["repeated_alert_devices"]
+    assert len(repeated) == 1
+    assert repeated[0]["device_name"] == "RTR-103"
+    assert repeated[0]["alert_count"] == 2
+
+    assert len(body["latest_alerts"]) == 1
+    assert body["latest_alerts"][0]["device_name"] == "RTR-103"
+
+
+def test_duplicate_ip_returns_conflict(client: TestClient) -> None:
+    payload = {"name": "Edge Router", "device_type": "router", "ip_address": "10.0.0.50"}
+    assert client.post("/devices", json=payload).status_code == 201
+    duplicate = client.post("/devices", json=payload)
+    assert duplicate.status_code == 409
+    assert "10.0.0.50" in duplicate.json()["detail"]
+
+
 def test_device_summary_returns_counts_and_sorted_unique_types(
     client: TestClient,
 ) -> None:

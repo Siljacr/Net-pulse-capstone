@@ -12,8 +12,34 @@ class InMemoryDeviceRepository:
         self._devices[device.device_id] = device.model_copy(deep=True)
         return self._devices[device.device_id].model_copy(deep=True)
 
-    def list_devices(self) -> list[DeviceResponse]:
-        return [device.model_copy(deep=True) for device in self._devices.values()]
+    def list_devices(
+        self,
+        search: str | None = None,
+        status: str | None = None,
+        device_type: str | None = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[DeviceResponse]:
+        devices = list(self._devices.values())
+
+        if search:
+            term = search.casefold()
+            devices = [
+                device
+                for device in devices
+                if term in device.name.casefold()
+                or term in device.ip_address.casefold()
+            ]
+        if status:
+            devices = [device for device in devices if device.status == status]
+        if device_type:
+            devices = [device for device in devices if device.device_type == device_type]
+
+        devices.sort(key=lambda device: (device.name, device.ip_address, str(device.device_id)))
+        return [
+            device.model_copy(deep=True)
+            for device in devices[offset:offset + limit]
+        ]
 
     def get_device(self, device_id: UUID) -> DeviceResponse | None:
         device = self._devices.get(device_id)

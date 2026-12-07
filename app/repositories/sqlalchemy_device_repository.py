@@ -1,7 +1,7 @@
 from datetime import timezone
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.db.models import AlertRow, DeviceRow
@@ -44,8 +44,35 @@ class SQLAlchemyDeviceRepository:
         self.session.add(row)
         return self._to_device(row)
 
-    def list_devices(self) -> list[DeviceResponse]:
-        rows = self.session.scalars(select(DeviceRow)).all()
+    def list_devices(
+        self,
+        search: str | None = None,
+        status: str | None = None,
+        device_type: str | None = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[DeviceResponse]:
+        statement = select(DeviceRow)
+
+        if search:
+            term = search.casefold()
+            statement = statement.where(
+                or_(
+                    func.lower(DeviceRow.name).contains(term),
+                    func.lower(DeviceRow.ip_address).contains(term),
+                )
+            )
+        if status:
+            statement = statement.where(DeviceRow.status == status)
+        if device_type:
+            statement = statement.where(DeviceRow.device_type == device_type)
+
+        statement = (
+            statement.order_by(DeviceRow.name, DeviceRow.ip_address, DeviceRow.device_id)
+            .offset(offset)
+            .limit(limit)
+        )
+        rows = self.session.scalars(statement).all()
         return [self._to_device(row) for row in rows]
 
     def get_device(self, device_id: UUID) -> DeviceResponse | None:

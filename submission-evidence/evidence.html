@@ -66,9 +66,25 @@ Focused test: 1 passed</pre>
 <p><small>Persistent /devices output was identical before and after the test run.</small></p>
 </section>
 <section id="commit">
-<h2>7. Final Git commit</h2>
+<h2>7. Historical Git checkpoint</h2>
 <pre>9d85b9f Harden NetPulse request tracing and test isolation
 7 files changed, 458 insertions(+), 31 deletions(-)</pre>
+<p><small>Retained from the earlier hands-on checkpoint; the current Hands-on 7 commit is recorded in Git.</small></p>
+</section>
+<section id="analytics">
+<h2>8. Hands-on 7 analytics</h2>
+<p>GET /analytics/devices returned HTTP 200. Actual schema: <strong>devices</strong> (device_id, name, device_type, ip_address, status) and <strong>alerts</strong> (id, device_id, message, timestamp). The alert table has no declared foreign key.</p>
+<pre>{"device_totals":{"total":1,"online":1,"offline":0},"device_type_status":[{"device_type":"router","online":1,"offline":0},{"device_type":"switch","online":0,"offline":0},{"device_type":"server","online":0,"offline":0}],"total_alerts":3,"repeated_alert_device_count":1,"repeated_alert_devices":[{"device_name":"Chennai-Edge-Router","alert_count":3}],"latest_alerts":[{"alert_id":3,"device_name":"Chennai-Edge-Router","message":"[DEMO] Hands-on 7: Primary device recovery check"}]}</pre>
+<p>Demo alert IDs: <strong>1, 2, 3</strong>. A second seed run created zero rows. The pre-seed backup is <strong>netpulse-before-demo-alerts-20261207T061917Z.db</strong>; its integrity check passed and it contains 1 device and 0 alerts. The current database integrity check also passed.</p>
+<p>Seed/cleanup commands: <strong>python -m examples.demo_alerts seed</strong> and <strong>python -m examples.demo_alerts cleanup</strong>. Both operations back up first; cleanup deletes only alert messages beginning with the demo marker.</p>
+<p>EXPLAIN QUERY PLAN showed primary-key index use for device lookups, scans and temporary B-trees for grouping/order, and SQLite's automatic covering index for the alert LEFT JOIN. With one device and three alerts, no persistent index was justified.</p>
+<pre>$ .venv/bin/python -m pytest -q
+37 passed, 1 warning
+
+$ cd frontend && npm run build
+TypeScript and Vite production build passed.</pre>
+<p>Dashboard screenshot: <strong>08-dashboard.png</strong>.</p>
+<img src="08-dashboard.png" alt="NetPulse dashboard showing analytics and device inventory" style="display:block;max-width:100%;height:auto;border:1px solid #c9d4db;border-radius:4px;margin-top:12px">
 </section>
 </main>
 </body>

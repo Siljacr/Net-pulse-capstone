@@ -40,3 +40,15 @@ FastAPI and Uvicorn serve the API through ASGI. Persistence currently uses synch
 ```bash
 python -m pytest -q
 ```
+
+## Hands-on 7 Demo Alerts
+
+Seed a small set of clearly marked demo alerts or remove only those alerts with:
+
+```bash
+python -m examples.demo_alerts seed
+python -m examples.demo_alerts cleanup
+```
+
+Each operation backs up the current SQLite database under `submission-evidence/` before writing. Seeding uses
+existing devices only and is idempotent; cleanup matches only messages beginning with `[DEMO] Hands-on 7:`.

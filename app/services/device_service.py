@@ -48,6 +48,12 @@ class DeviceService:
         if isinstance(device, DeviceResponse):
             registered_device = device
         else:
+            for existing in self.repository.list_devices():
+                if existing.ip_address == device.ip_address:
+                    raise DeviceAlreadyExistsError(
+                        f"Device with IP address {device.ip_address} already exists",
+                        device_id=existing.device_id,
+                    )
             registered_device = DeviceResponse(
                 device_id=uuid4(), **device.model_dump()
             )
@@ -63,8 +69,21 @@ class DeviceService:
         logger.info("device_registered", device_id=str(registered_device.device_id))
         return registered_device
 
-    def list(self) -> list[DeviceResponse]:
-        return self.repository.list_devices()
+    def list(
+        self,
+        search: str | None = None,
+        status: DeviceStatus | None = None,
+        device_type: DeviceType | None = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[DeviceResponse]:
+        return self.repository.list_devices(
+            search=search,
+            status=status,
+            device_type=device_type,
+            limit=limit,
+            offset=offset,
+        )
 
     def get_device_summary(self) -> DeviceSummaryResponse:
         devices = self.repository.list_devices()

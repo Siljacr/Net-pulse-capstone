@@ -1,13 +1,15 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 import structlog
 
 from app.dependencies import get_device_service
 from app.models import (
     DeviceCreate,
     DeviceResponse,
+    DeviceStatus,
     DeviceSummaryResponse,
+    DeviceType,
     StatusUpdate,
 )
 from app.services.device_service import DeviceService
@@ -33,9 +35,20 @@ def create_device(
 
 @router.get("", response_model=list[DeviceResponse])
 def list_devices(
+    search: str | None = Query(default=None, min_length=1),
+    status: DeviceStatus | None = None,
+    device_type: DeviceType | None = None,
+    limit: int = Query(default=100, ge=1, le=1000),
+    offset: int = Query(default=0, ge=0),
     service: DeviceService = Depends(get_device_service, scope="function"),
 ) -> list[DeviceResponse]:
-    return service.list()
+    return service.list(
+        search=search,
+        status=status,
+        device_type=device_type,
+        limit=limit,
+        offset=offset,
+    )
 
 
 @router.get("/summary", response_model=DeviceSummaryResponse)
