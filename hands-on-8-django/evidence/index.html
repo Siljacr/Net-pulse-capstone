@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NetPulse Hands-on 7 and 8 Evidence</title>
+    <style>
+        :root { color-scheme: light; font-family: "Segoe UI", sans-serif; color: #173248; background: #edf2f5; }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 28px 18px; }
+        main { width: min(1040px, 100%); margin: auto; }
+        header { padding: 24px; color: #fff; background: #14324a; border-radius: 5px; }
+        h1 { margin: 0 0 8px; font-size: 25px; }
+        header p { margin: 0; color: #d3e2ea; }
+        section { margin-top: 18px; padding: 20px; background: #fff; border: 1px solid #d5dfe5; border-radius: 5px; }
+        h2 { margin: 0 0 10px; font-size: 18px; }
+        p { color: #536978; font-size: 14px; line-height: 1.55; }
+        img { display: block; width: 100%; height: auto; margin: 14px 0; border: 1px solid #d5dfe5; border-radius: 3px; }
+        .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .pair img { margin-bottom: 0; }
+        a { color: #12648b; font-weight: 650; }
+        .note { padding: 12px 14px; background: #fff6df; border-left: 4px solid #bc8121; }
+        @media (max-width: 640px) { body { padding: 16px 10px; } section { padding: 14px; } .pair { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <h1>NetPulse Hands-on 7 and 8 Evidence</h1>
+        <p>Separate applications and databases. Hands-on 7 uses the FastAPI/React project; Hands-on 8 uses the standalone Django project.</p>
+    </header>
+
+    <section>
+        <h2>Hands-on 7: Advanced SQLite Analytics</h2>
+        <p>The captured dashboard shows 1 device, 3 alerts and 1 repeated-alert device. The repeatable demo-alert utility was run twice; the second run created 0 records. Backend tests passed and the React production build succeeded.</p>
+        <img src="hands-on-7-dashboard.png" alt="Hands-on 7 NetPulse React dashboard with device and alert analytics">
+        <p><a href="../../submission-evidence/evidence.html">Open the original Hands-on 7 evidence page</a> for API output, database backup, query-plan notes and test details.</p>
+    </section>
+
+    <section>
+        <h2>Hands-on 8: Django Fundamentals</h2>
+        <p>The independent Django dashboard reads from its own SQLite database and shows 15 devices, 11 Online, 4 Offline and 5 locations.</p>
+        <img src="dashboard.png" alt="Hands-on 8 Django dashboard with 15, 11, 4 and 5 totals">
+        <p>The seed command reported <strong>Created: 15; existing: 0; current total: 15</strong> on the first run and <strong>Created: 0; existing: 15; current total: 15</strong> on the second. All 12 Django tests passed.</p>
+        <p>The combined search/type/status filter (Hyderabad + Server + Offline) returned only <strong>SRV-203</strong>.</p>
+        <img src="inventory-filter.png" alt="Hands-on 8 inventory filtered to the Hyderabad offline server">
+        <p>Additional command and integrity results are in <a href="validation.txt">validation.txt</a>.</p>
+    </section>
+
+    <section>
+        <h2>Django Admin</h2>
+        <img src="admin-sign-in.png" alt="Django Admin sign-in page">
+        <p class="note">The Admin route and Add Device URL are verified, but a superuser has not been created. This screenshot is the sign-in gate, not proof of authenticated CRUD. Run <code>python manage.py createsuperuser</code> interactively, then capture the Devices list and Add/Change controls after signing in.</p>
+    </section>
+</main>
+</body>
+</html>

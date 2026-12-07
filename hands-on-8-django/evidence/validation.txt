@@ -1,0 +1,26 @@
+NetPulse Django Hands-on 8 validation
+Date: 2026-12-07
+Python: 3.12.3
+Django: 6.1.4
+
+Migration checks
+makemigrations devices: created 0001_initial.py
+makemigrations --check --dry-run: No changes detected
+showmigrations devices: 0001_initial applied
+manage.py check: no issues
+
+Seed runs against the new db.sqlite3
+First run: Created: 15; existing: 0; current total: 15
+Second run: Created: 0; existing: 15; current total: 15
+ORM totals: 15 devices, 11 Online, 4 Offline, 5 Router, 5 Switch, 5 Server, 5 locations
+
+Tests
+manage.py test: 12 tests, OK
+
+Live UI
+Dashboard: 15 total, 11 Online, 4 Offline, 5 locations
+Combined search/type/status filter: Hyderabad + Server + Offline returned SRV-203
+Mobile-width page overflow check at 390px: passed
+Add Device resolves to /admin/devices/device/add/
+
+No superuser was created noninteractively. Run python manage.py createsuperuser in a terminal to enable authenticated Admin CRUD and capture the Admin screenshot.
